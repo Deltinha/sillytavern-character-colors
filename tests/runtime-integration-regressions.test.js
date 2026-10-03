@@ -251,6 +251,71 @@ test('enabled synchronization retries host macro and regex setup while already a
     }
 });
 
+test('regex repair preserves a user-disabled owned rule while restoring drifted fields', () => {
+    const previousRegex = structuredClone(stApi.extension_settings.regex);
+    try {
+        stApi.extension_settings.regex = [
+            {
+                id: 'dialogue-colors:trim-font-tags:v1',
+                scriptName: '[Dialogue Colors] Trim Exact Font Tags',
+                findRegex: '/tampered/gi',
+                replaceString: '',
+                trimStrings: [],
+                placement: [2],
+                disabled: true,
+                markdownOnly: false,
+                promptOnly: true,
+                runOnEdit: true,
+                substituteRegex: 0,
+                minDepth: null,
+                maxDepth: null,
+            },
+            {
+                id: 'dialogue-colors:trim-color-blocks:v1',
+                scriptName: '[Dialogue Colors] Trim Color Blocks',
+                findRegex: '/\\[COLORS?:[^\\]]*\\]/gi',
+                replaceString: '',
+                trimStrings: [],
+                placement: [2],
+                disabled: true,
+                markdownOnly: true,
+                promptOnly: true,
+                runOnEdit: true,
+                substituteRegex: 0,
+                minDepth: null,
+                maxDepth: null,
+            },
+            {
+                id: 'dialogue-colors:trim-css-effects:v1',
+                scriptName: '[Dialogue Colors] Trim CSS Effects (Prompt)',
+                findRegex: '/tampered/gi',
+                replaceString: '$1',
+                trimStrings: [],
+                placement: [2],
+                disabled: true,
+                markdownOnly: false,
+                promptOnly: true,
+                runOnEdit: true,
+                substituteRegex: 0,
+                minDepth: null,
+                maxDepth: null,
+            },
+        ];
+        storage.ensureRegexScript();
+        const fontRule = stApi.extension_settings.regex.find(rule => rule.id === 'dialogue-colors:trim-font-tags:v1');
+        const colorBlockRule = stApi.extension_settings.regex.find(rule => rule.id === 'dialogue-colors:trim-color-blocks:v1');
+        const cssRule = stApi.extension_settings.regex.find(rule => rule.id === 'dialogue-colors:trim-css-effects:v1');
+        assert.equal(fontRule.disabled, true);
+        assert.equal(colorBlockRule.disabled, true);
+        assert.equal(cssRule.disabled, true);
+        assert.equal(fontRule.findRegex, '/<font(?:\\s+[^<>]*?)?\\s*\\/?>|<\\/font\\s*>/gi');
+        assert.equal(cssRule.findRegex.includes('text-shadow'), true);
+    } finally {
+        if (previousRegex === undefined) delete stApi.extension_settings.regex;
+        else stApi.extension_settings.regex = previousRegex;
+    }
+});
+
 test('portable disable cannot overwrite an explicit local enable, and lifecycle mutations clear streaming state', () => {
     const enabledControl = new FakeElement();
     enabledControl.checked = false;

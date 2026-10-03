@@ -5377,6 +5377,7 @@ export function ensureRegexScript() {
         const ownedFontRule = stableOwnedFontRule || (!hasUnownedTargetName ? legacyOwnedFontRule : null);
         if (ownedFontRule) {
             for (const [key, value] of Object.entries(FONT_TRIM_RULE)) {
+                if (key === 'disabled') continue;
                 const nextValue = Array.isArray(value) ? [...value] : value;
                 if (JSON.stringify(ownedFontRule[key]) === JSON.stringify(nextValue)) continue;
                 ownedFontRule[key] = nextValue;
@@ -5412,6 +5413,7 @@ export function ensureRegexScript() {
             || (!hasUnownedColorBlockTargetName ? legacyOwnedColorBlockRule : null);
         if (ownedColorBlockRule) {
             for (const [key, value] of Object.entries(COLOR_BLOCK_TRIM_RULE)) {
+                if (key === 'disabled') continue;
                 const nextValue = Array.isArray(value) ? [...value] : value;
                 if (JSON.stringify(ownedColorBlockRule[key]) === JSON.stringify(nextValue)) continue;
                 ownedColorBlockRule[key] = nextValue;
@@ -5446,6 +5448,7 @@ export function ensureRegexScript() {
         const ownedCssRule = stableOwnedCssRule || (!hasUnownedCssTargetName ? legacyOwnedCssRule : null);
         if (ownedCssRule) {
             for (const [key, value] of Object.entries(CSS_EFFECTS_TRIM_RULE)) {
+                if (key === 'disabled') continue;
                 const nextValue = Array.isArray(value) ? [...value] : value;
                 if (JSON.stringify(ownedCssRule[key]) === JSON.stringify(nextValue)) continue;
                 ownedCssRule[key] = nextValue;
